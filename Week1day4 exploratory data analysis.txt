@@ -1,0 +1,90 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+# 1. Load dataset and run initial inspection
+data_url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/tips.csv"
+df = pd.read_csv(data_url)
+
+print("--- df.describe() ---")
+print(df.describe(include="all"))
+
+print("\n--- df.info() ---")
+print(df.info())
+
+print("\n--- df.isnull().sum() ---")
+print(df.isnull().sum())
+
+# 5 Documented Observations from initial inspection
+observations = [
+    "1. Dataset shape: 244 rows and 7 columns combining numeric (float64, int64) and categorical/object features.",
+    "2. Missing values: 0 missing values across all columns in the raw dataset (isnull().sum() is zero everywhere).",
+    "3. Skewness in 'total_bill': Values span $3.07 to $50.81 with mean ($19.79) above median, indicating positive skew.",
+    "4. Tip behavior: 'tip' ranges from $1.00 to $10.00 with mean near $3.00 and right-skewed upper values.",
+    "5. Categorical structure: 'sex', 'smoker', 'day', and 'time' provide discrete groups for count and segment comparisons."
+]
+
+print("\n--- 5 Observations ---")
+for obs in observations:
+    print(obs)
+
+# 2. Plot distribution of each numeric column, correlation heatmap, and top-10 category counts
+num_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+cat_cols = df.select_dtypes(exclude=[np.number]).columns.tolist()
+
+# Numeric column distributions
+for col in num_cols:
+    plt.figure(figsize=(6, 4))
+    sns.histplot(df[col], kde=True)
+    plt.title(f"Distribution of {col}")
+    plt.xlabel(col)
+    plt.ylabel("Frequency")
+    plt.tight_layout()
+    plt.savefig(f"dist_{col}.png")
+    plt.close()
+
+# Correlation heatmap across numeric columns
+if len(num_cols) > 1:
+    plt.figure(figsize=(6, 5))
+    corr_matrix = df[num_cols].corr()
+    sns.heatmap(corr_matrix, annot=True, cmap="coolwarm", fmt=".2f")
+    plt.title("Correlation Heatmap (Numeric Columns)")
+    plt.tight_layout()
+    plt.savefig("correlation_heatmap.png")
+    plt.close()
+
+# Top-10 category counts for categorical columns
+for col in cat_cols:
+    top_10 = df[col].value_counts().head(10)
+    plt.figure(figsize=(6, 4))
+    sns.barplot(x=top_10.values, y=top_10.index)
+    plt.title(f"Top 10 Categories - {col}")
+    plt.xlabel("Count")
+    plt.ylabel(col)
+    plt.tight_layout()
+    plt.savefig(f"top10_{col}.png")
+    plt.close()
+
+# 3. ~200-Word EDA Narrative (what data shows, what is suspicious, what needs fixing)
+eda_narrative = """
+Exploratory Data Analysis on the dataset reveals clear structural patterns alongside a few points
+that require careful preparation before modeling. Numeric variables such as bill amounts and tips
+exhibit right-skewness, with higher values pulling the mean above the median. Correlation analysis
+shows a noticeable positive relationship between bill size and tip amount, as well as a moderate
+association with group size, indicating that larger parties and higher bills generally correspond to
+larger absolute tips. Categorical columns like day, time, smoker status, and sex display well-defined
+group frequencies without severe fragmentation across top categories.
+
+Several details look suspicious or warrant caution during preprocessing. High-value transactions on
+the upper tail act as potential outliers that can skew linear relationships or distance-based metrics.
+In addition, relying only on raw totals without checking relative proportions (such as tip share) can
+hide unusual small-bill behavior, and string/categorical dtypes should be standardized so categories
+do not behave inconsistently across pipelines. Before training models, key fixes include checking
+outlier handling or log/scaling transformations for skewed numeric columns, enforcing consistent
+categorical types, and verifying there are no duplicate entries or leakage across splits.
+""".strip()
+
+print("\n--- EDA Narrative ---")
+print(eda_narrative)
+print("\nWord count:", len(eda_narrative.split()))
