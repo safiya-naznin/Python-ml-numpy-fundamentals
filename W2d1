@@ -1,0 +1,189 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import (
+    LabelEncoder,
+    MinMaxScaler,
+    OneHotEncoder,
+    OrdinalEncoder,
+    RobustScaler,
+    StandardScaler,
+)
+
+# ---------------------------------------------------------
+# 1. Create a Sample Dataset (Replace with your dataset)
+# ---------------------------------------------------------
+np.random.seed(42)
+n = 200
+
+df = pd.DataFrame({
+    "department": np.random.choice(
+        ["Engineering", "Sales", "HR", "Marketing"], size=n
+    ),
+    "education_level": np.random.choice(
+        ["High School", "Bachelors", "Masters", "PhD"], size=n
+    ),
+    "experience_years": np.round(np.random.exponential(scale=4, size=n), 1),
+    "monthly_income": np.round(
+        np.random.normal(loc=65000, scale=18000, size=n), 0
+    ),
+    "projects_completed": np.random.randint(1, 25, size=n),
+    "training_hours": np.random.randint(5, 120, size=n),
+    "performance_score": np.round(np.random.normal(loc=75, scale=10, size=n), 1),
+})
+
+# Inject a few strong outliers into monthly_income to test RobustScaler
+df.loc[[5, 17, 42], "monthly_income"] = [260000, 310000, 285000]
+
+# Target column for LabelEncoder & SelectKBest
+# Example binary target: high_performer (1 if performance_score >= 78 else 0)
+df["high_performer"] = (df["performance_score"] >= 78).astype(int)
+
+print("Original Dataset Shape:", df.shape)
+print(df.head(), "\n")
+
+# ---------------------------------------------------------
+# 2. Categorical Encoding
+# ---------------------------------------------------------
+# A) LabelEncoder: Good for target variables (or 1D labels)
+label_encoder = LabelEncoder()
+df["target_encoded"] = label_encoder.fit_transform(df["high_performer"])
+
+# B) OrdinalEncoder: Good for ordered categories (e.g., education hierarchy)
+education_order = [["High School", "Bachelors", "Masters", "PhD"]]
+ordinal_encoder = OrdinalEncoder(categories=education_order)
+df["education_ordinal"] = ordinal_encoder.fit_transform(
+    df[["education_level"]]
+)
+
+# C) OneHotEncoder: Good for nominal (unordered) categories like department
+try:
+  ohe = OneHotEncoder(sparse_output=False, drop="first")
+except TypeError:
+  ohe = OneHotEncoder(sparse=False, drop="first")
+
+ohe_array = ohe.fit_transform(df[["department"]])
+ohe_cols = ohe.get_feature_names_out(["department"])
+df_ohe = pd.DataFrame(ohe_array, columns=ohe_cols, index=df.index)
+
+df_encoded = pd.concat(
+    [df.drop(columns=["department", "education_level"]), df_ohe], axis=1
+)
+
+print("Encoded Columns Sample:")
+print(df_encoded[["education_ordinal", *ohe_cols, "target_encoded"]].head())
+print("\nEncoding Trade-offs:")
+print("- LabelEncoder: Maps categories to 0..K-1; avoid on unordered features as models may read false order.")
+print("- OrdinalEncoder: Preserves explicit rank order; only use when categories have a true hierarchy.")
+print("- OneHotEncoder: Prevents false ordering on nominal data; increases column count if cardinality is high.\n")
+
+# ---------------------------------------------------------
+# 3. Train/Test Split Before Scaling & Selection (Prevents Leakage)
+# ---------------------------------------------------------
+feature_cols = [
+    col
+    for col in df_encoded.columns
+    if col not in ["high_performer", "target_encoded"]
+]
+X = df_encoded[feature_cols]
+y = df_encoded["target_encoded"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# ---------------------------------------------------------
+# 4. Feature Scaling (StandardScaler, MinMaxScaler, RobustScaler)
+# ---------------------------------------------------------
+num_cols = [
+    "experience_years",
+    "monthly_income",
+    "projects_completed",
+    "training_hours",
+    "performance_score",
+]
+
+std_scaler = StandardScaler()
+minmax_scaler = MinMaxScaler()
+robust_scaler = RobustScaler()
+
+X_train_std = X_train.copy()
+X_train_minmax = X_train.copy()
+X_train_robust = X_train.copy()
+
+X_train_std[num_cols] = std_scaler.fit_transform(X_train[num_cols])
+X_train_minmax[num_cols] = minmax_scaler.fit_transform(X_train[num_cols])
+X_train_robust[num_cols] = robust_scaler.fit_transform(X_train[num_cols])
+
+# Transform test set using fit from train set only (no data leakage)
+X_test_std = X_test.copy()
+X_test_std[num_cols] = std_scaler.transform(X_test[num_cols])
+
+# Plot before & after scaling distributions for 'monthly_income' (has outliers)
+fig, axes = plt.subplots(2, 2, figsize=(12, 8))
+fig.suptitle(
+    "Feature Scaling Comparison: monthly_income (Before vs. After)",
+    fontsize=14,
+)
+
+axes[0, 0].hist(
+    X_train["monthly_income"], bins=25, color="slateblue", edgecolor="black"
+)
+axes[0, 0].set_title("Before Scaling (Raw)")
+axes[0, 0].set_xlabel("monthly_income")
+
+axes[0, 1].hist(
+    X_train_std["monthly_income"], bins=25, color="teal", edgecolor="black"
+)
+axes[0, 1].set_title("After StandardScaler (Mean=0, Std=1)")
+axes[0, 1].set_xlabel("Scaled Value")
+
+axes[1, 0].hist(
+    X_train_minmax["monthly_income"],
+    bins=25,
+    color="darkorange",
+    edgecolor="black",
+)
+axes[1, 0].set_title("After MinMaxScaler (Range [0, 1])")
+axes[1, 0].set_xlabel("Scaled Value")
+
+axes[1, 1].hist(
+    X_train_robust["monthly_income"],
+    bins=25,
+    color="seagreen",
+    edgecolor="black",
+)
+axes[1, 1].set_title("After RobustScaler (Median & IQR)")
+axes[1, 1].set_xlabel("Scaled Value")
+
+plt.tight_layout()
+plt.savefig("scaling_comparison.png", dpi=150)
+print("Saved plot: scaling_comparison.png\n")
+
+# ---------------------------------------------------------
+# 5. Feature Selection with SelectKBest (Top 5 Features)
+# ---------------------------------------------------------
+k = min(5, X_train_std.shape[1])
+selector = SelectKBest(score_func=f_classif, k=k)
+X_train_selected = selector.fit_transform(X_train_std, y_train)
+
+scores_df = pd.DataFrame({
+    "feature": X_train_std.columns,
+    "f_score": selector.scores_,
+    "p_value": selector.pvalues_,
+    "selected_top_k": selector.get_support(),
+}).sort_values(by="f_score", ascending=False)
+
+print(f"Top {k} Features via SelectKBest (ANOVA F-test):")
+print(scores_df.to_string(index=False))
+
+top_5_features = scores_df.head(k)["feature"].tolist()
+print("\nWhy each of the top features matters:")
+for rank, feat in enumerate(top_5_features, start=1):
+  row = scores_df[scores_df["feature"] == feat].iloc[0]
+  print(
+      f"{rank}. {feat} (F={row['f_score']:.2f}, p={row['p_value']:.4f}): "
+      f"Shows strong statistical association with '{y.name}' relative to within-group variance."
+  )
