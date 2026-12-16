@@ -11,3 +11,5 @@ Added `w1d5_visualization.py` for creating charts, plotting distributions, and v
 Added EDA visualisation script covering feature distributions, correlation heatmaps, and trends using NumPy, Pandas, Scikit-Learn, Matplotlib, and Seaborn.## W1D5: Data Visualisation — Matplotlib & Seaborn
 ## W2D1: Feature Engineering & Encoding
 Added `w2d1_feature_engineering.py` for transforming categorical and numerical data into ML-ready inputs using Scikit-Learn (`LabelEncoder`, `OrdinalEncoder`, `OneHotEncoder`), feature scaling (`StandardScaler`, `MinMaxScaler`, `RobustScaler`), distribution plots, and top-5 feature selection with `SelectKBest`.
+## W2D2: Data Preprocessing & Feature Preparation
+Added `w2d2.py` for data preprocessing, transformation, and feature preparation tasks.
