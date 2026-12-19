@@ -11,3 +11,14 @@ Added `w1d5_visualization.py` for creating charts, plotting distributions, and v
 Added EDA visualisation script covering feature distributions, correlation heatmaps, and trends using NumPy, Pandas, Scikit-Learn, Matplotlib, and Seaborn.## W1D5: Data Visualisation — Matplotlib & Seaborn
 ## W2D1: Feature Engineering & Encoding
 Added `w2d1_feature_engineering.py` for transforming categorical and numerical data into ML-ready inputs using Scikit-Learn (`LabelEncoder`, `OrdinalEncoder`, `OneHotEncoder`), feature scaling (`StandardScaler`, `MinMaxScaler`, `RobustScaler`), distribution plots, and top-5 feature selection with `SelectKBest`.
+## W2D2: Feature Scaling & Selection
+Added `w2d2_feature_scaling_selection.py` for applying feature scaling techniques (`StandardScaler`, `MinMaxScaler`, `RobustScaler`) and selecting the most informative features using methods such as `SelectKBest` to improve model performance.
+
+## W2D3: Handling Imbalanced Data — SMOTE
+Added `w2d3_imbalanced_data_smote.py` for identifying class imbalance in target variables and balancing training datasets using Synthetic Minority Over-sampling Technique (SMOTE) to prevent biased model predictions.
+
+## W2D4: Train/Test Split & Cross-Validation
+Added `w2d4_train_test_cv.py` for splitting datasets into training and testing sets (`train_test_split` with stratification) and evaluating model stability using k-fold cross-validation (`cross_val_score`).
+
+## W2D5: Week 2 Project: End-to-End Preprocessing Pipeline
+Added `w2d5_preprocessing_pipeline.py` for building a complete scikit-learn `Pipeline` with `ColumnTransformer` (imputation, scaling, and one-hot encoding), handling messy numeric/categorical inputs, generating Matplotlib EDA plots, and saving the fitted pipeline/model with `joblib`.
