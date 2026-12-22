@@ -22,3 +22,5 @@ Added `w2d4_train_test_cv.py` for splitting datasets into training and testing s
 
 ## W2D5: Week 2 Project: End-to-End Preprocessing Pipeline
 Added `w2d5_preprocessing_pipeline.py` for building a complete scikit-learn `Pipeline` with `ColumnTransformer` (imputation, scaling, and one-hot encoding), handling messy numeric/categorical inputs, generating Matplotlib EDA plots, and saving the fitted pipeline/model with `joblib`.
+## W3D1: Linear Regression — Scikit-Learn
+Added `W3D1` linear regression script and diagnostic plot (`linear_regression_diagnostics.png`) for training a `LinearRegression` model on the California Housing dataset, printing feature coefficients, evaluating MSE, RMSE, MAE, and R², plotting predicted vs. actual values and residuals, and comparing `LinearRegression`, `Ridge`, and `Lasso` inside `StandardScaler` pipelines.
