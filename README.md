@@ -13,7 +13,8 @@ Added EDA visualisation script covering feature distributions, correlation heatm
 Added `w2d1_feature_engineering.py` for transforming categorical and numerical data into ML-ready inputs using Scikit-Learn (`LabelEncoder`, `OrdinalEncoder`, `OneHotEncoder`), feature scaling (`StandardScaler`, `MinMaxScaler`, `RobustScaler`), distribution plots, and top-5 feature selection with `SelectKBest`.
 ## W2D2: Feature Scaling & Selection
 Added `w2d2_feature_scaling_selection.py` for applying feature scaling techniques (`StandardScaler`, `MinMaxScaler`, `RobustScaler`) and selecting the most informative features using methods such as `SelectKBest` to improve model performance.
-
+## W3D2: Logistic Regression & Classification
+Added the `W3D2` script for logistic regression and classification tasks using the approved AI/ML stack (`NumPy`, `Pandas`, and `Scikit-Learn`) to explore the sigmoid function, decision boundaries, and multi-class classification.
 ## W2D3: Handling Imbalanced Data — SMOTE
 Added `w2d3_imbalanced_data_smote.py` for identifying class imbalance in target variables and balancing training datasets using Synthetic Minority Over-sampling Technique (SMOTE) to prevent biased model predictions.
 
