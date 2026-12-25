@@ -27,3 +27,5 @@ Added `w2d5_preprocessing_pipeline.py` for building a complete scikit-learn `Pip
 Added `W3D1` linear regression script and diagnostic plot (`linear_regression_diagnostics.png`) for training a `LinearRegression` model on the California Housing dataset, printing feature coefficients, evaluating MSE, RMSE, MAE, and R², plotting predicted vs. actual values and residuals, and comparing `LinearRegression`, `Ridge`, and `Lasso` inside `StandardScaler` pipelines.
 ## W3D3: Decision Trees & Random Forests
 Added `w3d3_decision_trees_random_forests.py` (and Colab notebook `w3d3.ipynb`) for training and tuning `DecisionTreeClassifier` (Gini and entropy/information gain, cost-complexity pruning, depth vs. overfitting analysis, and `plot_tree`/`export_text` visualizations) and `RandomForestClassifier` (cross-validation, feature importances, confusion matrix, and classification report).
+## W3D4: SVM & KNN — When to Use What
+Added `w3d4_svm_knn.py` comparing `SVC` and `KNeighborsClassifier` inside `StandardScaler` pipelines with `GridSearchCV` hyperparameter tuning, train/predict timing, accuracy metrics, and unit tests on Iris and Breast Cancer datasets.
