@@ -29,3 +29,5 @@ Added `W3D1` linear regression script and diagnostic plot (`linear_regression_di
 Added `w3d3_decision_trees_random_forests.py` (and Colab notebook `w3d3.ipynb`) for training and tuning `DecisionTreeClassifier` (Gini and entropy/information gain, cost-complexity pruning, depth vs. overfitting analysis, and `plot_tree`/`export_text` visualizations) and `RandomForestClassifier` (cross-validation, feature importances, confusion matrix, and classification report).
 ## W3D4: SVM & KNN — When to Use What
 Added `w3d4_svm_knn.py` comparing `SVC` and `KNeighborsClassifier` inside `StandardScaler` pipelines with `GridSearchCV` hyperparameter tuning, train/predict timing, accuracy metrics, and unit tests on Iris and Breast Cancer datasets.
+## W3D5: Hyperparameter Tuning — GridSearchCV & RandomSearchCV
+Added `w3d5_hyperparameter_tuning.py` comparing `SVC` and `KNeighborsClassifier` inside `StandardScaler` pipelines using `GridSearchCV` and `RandomizedSearchCV`, logging fit/predict timing, macro-F1, confusion matrices, classification reports, and unit tests on Iris and Breast Cancer datasets.
